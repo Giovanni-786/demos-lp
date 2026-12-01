@@ -85,6 +85,13 @@ const { title, description, image, moments = [] } = Astro.props;
 main > #clinica, main > #mensagem { height: auto; min-height: 0; }
 /* a assinatura da mensagem da clínica */
 .mensagem__assinatura { width: 160px; height: auto; margin-top: var(--s-2); }
+/* listas de serviços e treinamentos: a lista ao lado do título desde o topo; a foto sob o título
+   no desktop e depois da lista no celular */
+@media (min-width: 1024px) {
+  #lista > .wrap.grid { grid-template-rows: auto 1fr; }
+  #lista .lista__col { grid-row: 1 / span 2; }
+  #lista .lista__foto { grid-row: 2; align-self: start; }
+}
 /* o tour 360° como imagem da seção Sobre da home */
 .embed-tour--alto { height: min(640px, 70svh); }
 /* o formulário de agendamento sobre o fundo alternativo (receita booking-form) */

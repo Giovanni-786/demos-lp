@@ -565,50 +565,40 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
   )}
 
   {pagina.tipo === 'lista' && (
-    <>
-      <section class="hero hero--split" data-enter aria-labelledby="hero-h">
-        <div class="wrap"><div class="hero-text grid hero__grid">
-          <div class="hero__text span-5">
-            <p class="hero__kicker"><a class="link" href={base}>Início</a></p>
-            <h1 id="hero-h">{atual.titulo}</h1>
-            <p class="hero__lead">{pagina.secao === 'servicos'
-              ? `${exames.length} exames ocupacionais e complementares e ${programas.length} programas e laudos para a sua empresa manter em dia, com horário agendado.`
-              : `${treinamentos.length} treinamentos das Normas Regulamentadoras para a sua equipe, com parte teórica e prática.`}</p>
-            {agendar && (
-              <div class="btn-row">
-                <a class="btn btn--primary" href={agendar} {...ext(agendar)}>Agendar horário<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
-              </div>
-            )}
-          </div>
-          <div class="hero__media span-6 start-7">
-            <img {...img(pagina.secao === 'servicos' ? FOTOS.aso : FOTOS.treino, '(max-width: 1023px) 100vw, 1280px', { fetchpriority: 'high' })} />
-          </div>
-        </div></div>
-      </section>
-      <section class="section artigo" id="lista" aria-labelledby="lista-h">
-        <div class="wrap">
-          <div class="section-head">
-            <h2 id="lista-h">{pagina.secao === 'servicos' ? 'Serviços de saúde e segurança do trabalho' : 'Treinamentos das NRs'}</h2>
-            <p>Cada item tem a sua página, com o que é, quem precisa e como se preparar.</p>
-          </div>
-          <div class="grid grid--top">
-            {(pagina.secao === 'servicos' ? [['Exames', exames], ['Programas e laudos', programas]] as const : [['Treinamentos', treinamentos]] as const)
-              .filter(([, lista]) => lista.length > 0)
-              .map(([titulo, lista], i) => (
-                <div class:list={['stack-4', i === 0 ? 'span-5' : 'span-6 start-7']}>
-                  <p class="t-label">{titulo}</p>
-                  <ul class="rows">
-                    {lista.map((o) => {
-                      const href = urlOferta(o);
-                      return <li>{href ? <a class="rows__name link" href={href}>{o.nome}</a> : <span class="rows__name">{o.nome}</span>}{o.item && <p>{o.item.linha}</p>}</li>;
-                    })}
-                  </ul>
-                </div>
-              ))}
-          </div>
+    <section class="section artigo" id="lista" aria-labelledby="lista-h">
+      <div class="wrap grid grid--top">
+        <div class="span-5 stack-5">
+          <p class="hero__kicker"><a class="link" href={base}>Início</a></p>
+          <h1 id="lista-h">{atual.titulo}</h1>
+          <p class="t-lead">{pagina.secao === 'servicos'
+            ? `${exames.length} exames ocupacionais e complementares e ${programas.length} programas e laudos para a sua empresa manter em dia, com horário agendado.`
+            : `${treinamentos.length} treinamentos das Normas Regulamentadoras para a sua equipe, com parte teórica e prática.`}</p>
+          {agendar && (
+            <div class="btn-row">
+              <a class="btn btn--primary" href={agendar} {...ext(agendar)}>Agendar horário<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
+            </div>
+          )}
         </div>
-      </section>
-    </>
+        <div class="span-6 start-7 stack-6 lista__col">
+          {(pagina.secao === 'servicos' ? [['Exames', exames], ['Programas e laudos', programas]] as const : [['Treinamentos', treinamentos]] as const)
+            .filter(([, lista]) => lista.length > 0)
+            .map(([titulo, lista]) => (
+              <div class="stack-4">
+                <p class="t-label">{titulo}</p>
+                <ul class="rows">
+                  {lista.map((o) => {
+                    const href = urlOferta(o);
+                    return <li>{href ? <a class="rows__name link" href={href}>{o.nome}</a> : <span class="rows__name">{o.nome}</span>}{o.item && <p>{o.item.linha}</p>}</li>;
+                  })}
+                </ul>
+              </div>
+            ))}
+        </div>
+        <div class="span-5 lista__foto frame frame--photo" style="aspect-ratio: 4 / 3">
+          <img class="frame__img" {...img(pagina.secao === 'servicos' ? FOTOS.aso : FOTOS.treino, '(max-width: 1023px) 100vw, 640px', { loading: 'lazy', decoding: 'async' })} />
+        </div>
+      </div>
+    </section>
   )}
 
   {item && secaoItem && (
