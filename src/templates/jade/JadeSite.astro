@@ -745,7 +745,7 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
       <div class="wrap">
         <div class="section-head">
           <h1 id="creditos-h">Créditos das fotografias</h1>
-          <p>Fotografias do Wikimedia Commons, usadas conforme a licença de cada uma.</p>
+          <p>Fotografias do Wikimedia Commons e do Unsplash, usadas conforme a licença de cada uma.</p>
         </div>
         <ul class="rows measure">
           {fotosUsadas.map((f) => (
@@ -821,7 +821,7 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
       <div class="footer__legal">
         <span>&copy; {ano} {clinica.nome}. Todos os direitos reservados.</span>
         <div class="socials"></div>
-        <a class="credits" href={`${base}creditos/`}>Fotografias via Wikimedia Commons{clinica.mapa ? ', mapa © OpenStreetMap' : ''}</a>
+        <a class="credits" href={`${base}creditos/`}>Fotografias via Wikimedia Commons e Unsplash{clinica.mapa ? ', mapa © OpenStreetMap' : ''}</a>
       </div>
     </div>
   </div>
