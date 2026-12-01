@@ -1,0 +1,100 @@
+---
+// Layout do estilo "jade" (saúde ocupacional), no lugar do DemoLayout: as páginas seguem o
+// kit da skill design-taste-frontend (public/assets, cópias sem edição), que pede atributos
+// no <html> e metas próprias no <head>. Tipo de página: service (SKILL.md, seção 1).
+// Paleta: as cores do logo da clínica (start.mjs brand): fundo branco, tinta azul-marinho
+// #0e152f e o verde do logo escurecido para #007f42, para o texto branco passar de 4,5:1.
+// Tipos: Red Hat Display / Red Hat Text (start.mjs deal --page service).
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  // pagina interna: sem a barra de ação do celular duplicando o botão do topo
+  moments?: string[];
+}
+const { title, description, image, moments = [] } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR" data-type="service" data-radius="soft" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{image && <meta property="og:image" content={image} />}
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/assets/img/integracao-logo.png" type="image/png" />
+<meta name="theme-color" content="#ffffff" />
+<!-- <link rel="canonical" href="https://[domínio da clínica]/"> quando o site tiver domínio -->
+<meta name="site-kind" content="other" />
+<meta name="page-type" content="service" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..700&family=Red+Hat+Text:wght@400..600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/system.css" />
+<link rel="stylesheet" href="/assets/ui/cards.css" />
+<link rel="stylesheet" href="/assets/motion/motion.css" />
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css" />
+<link rel="stylesheet" href="/assets/layout/layout.css" />
+<link rel="stylesheet" href="/assets/icons/icon.css" />
+<link rel="stylesheet" href="/assets/components/base.css" />
+<link rel="stylesheet" href="/assets/components/fx-map/component.css" />
+<style is:inline>
+:root {
+  --p-bg: #ffffff; --p-surface: #f2f6f3; --p-ink: #0e152f; --p-muted: #656d80;
+  --p-accent: #007f42; --p-accent-ink: #ffffff; --p-action: #007f42; --p-action-ink: #ffffff;
+  --p-inv-bg: #0e152f; --p-inv-surface: #1b233c; --p-inv-ink: #ffffff; --p-inv-muted: #999eab;
+  --p-inv-accent: #007f42; --p-inv-accent-ink: #ffffff; --p-inv-action: #007f42; --p-inv-action-ink: #ffffff;
+  --font-display: "Red Hat Display", system-ui, sans-serif;
+  --font-text: "Red Hat Text", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+}
+/* CSS de página: só o que fica dentro de um visual ou o que o kit não tem */
+.nav__logo img { display: block; height: 40px; width: auto; }
+.footer .nav__logo img { height: 56px; }
+@media (max-width: 639px) { .nav__logo img { height: 32px; } }
+/* páginas internas: o artigo cresce com o texto (fora da regra de uma tela por seção da home) */
+.section.artigo { height: auto; min-height: 0; }
+.artigo__corpo h2 { margin-top: var(--s-7); }
+.artigo__corpo h2:first-child { margin-top: 0; }
+.artigo__corpo p, .artigo__corpo ul { margin-top: var(--s-4); }
+.artigo__corpo h3 { margin-top: var(--s-6); }
+.artigo__corpo ul { padding-left: 1.2em; list-style: disc; }
+.artigo__corpo li + li { margin-top: var(--s-2); }
+.embed-tour { position: relative; border-radius: var(--r-lg); overflow: hidden; background: var(--surface); height: min(600px, 62svh); }
+.embed-tour iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* o mapa da clínica (fx-map) com a altura da coluna de texto ao lado */
+@media (min-width: 1024px) { #contato .cx-map__ground { height: 600px; } }
+/* em repouso (movimento reduzido, Chrome sem tela) os capítulos empilham no celular: duas telas inteiras */
+@media (max-width: 639px) {
+  main > #programas[data-moment]:not(.is-live) { min-height: 200lvh; }
+  main > #programas[data-moment]:not(.is-live) .mo-ph__pic > img { aspect-ratio: 20 / 19; }
+}
+/* tablet: em repouso, os capítulos lado a lado ocupam a tela */
+@media (min-width: 640px) and (max-width: 1023px) { main > #programas[data-moment]:not(.is-live) .mo-ph__pic > img { aspect-ratio: 3 / 5; max-height: none; } }
+/* os contatos da faixa de visita com área de toque de 44px */
+.visit__rows a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>
+<script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+{moments.length > 0 && (
+  <>
+    <script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+    <link rel="modulepreload" href="/assets/moments/moments.js" />
+    <link rel="modulepreload" href="/assets/moments/lib.js" />
+    {moments.map((m) => <link rel="modulepreload" href={`/assets/moments/${m}/moment.js`} />)}
+  </>
+)}
+</head>
+<body>
+<slot />
+<script is:inline type="module" src="/assets/system.js"></script>
+<script is:inline type="module" src="/assets/motion/motion.js"></script>
+<script is:inline type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

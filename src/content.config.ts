@@ -69,7 +69,7 @@ const clinicas = defineCollection({
   }),
   schema: z.object({
     nome: z.string(),
-    estilo: z.enum(['lavanda', 'grafite', 'primarias', 'dourado', 'esmeralda']),
+    estilo: z.enum(['lavanda', 'grafite', 'primarias', 'dourado', 'esmeralda', 'jade']),
     bairro: z.string().optional(),
     whatsapp: z.string().optional(),
     // texto pré-preenchido na conversa do WhatsApp (wa.me/?text=)
@@ -158,6 +158,20 @@ const clinicas = defineCollection({
       )
       .optional(),
     especialidades: z.array(z.string()).optional(),
+    // estilo jade (saúde ocupacional): nomes como "NR-35" ou "CIPA"; os que casam com
+    // o catálogo (src/templates/jade/catalogo.ts) ganham página própria, como os `servicos`
+    treinamentos: z.array(z.string()).optional(),
+    // estilo jade: linhas de horário de atendimento (topo e rodapé)
+    horarios: z.array(z.string()).optional(),
+    // estilo jade: link externo de agendamento (ex. Typeform) do botão "Agende um horário"
+    // da home; sem ele, o botão abre o WhatsApp (ou o telefone)
+    agendamento: z.string().url().optional(),
+    // estilo jade: link do tour virtual 360° (ex. monteseutour.com), embutido no fim de
+    // cada página de serviço
+    tour360: z.string().url().optional(),
+    // estilo jade: mapa das ruas em volta da clínica, gerado uma vez pelo bake.mjs do fx-map
+    // (skill design-taste-frontend) e salvo em public/assets/img/
+    mapa: z.string().optional(),
     cidades: z.array(z.string()).optional(),
     online: z.boolean().default(false),
     produtos: z

@@ -1,0 +1,32 @@
+---
+// Páginas internas do estilo "jade": /demo/<slug>/servicos/, /servicos/<item>/,
+// /treinamentos/, /treinamentos/<item>/ e /creditos/. A lista sai de
+// rotasDa() (src/templates/jade/site.ts), conforme os serviços, treinamentos e
+// contatos do JSON. Rotas fixas e [pagina].astro (esmeralda) têm prioridade.
+import { getCollection } from 'astro:content';
+import JadeLayout from '../../../layouts/JadeLayout.astro';
+import JadeSite from '../../../templates/jade/JadeSite.astro';
+import { rotasDa } from '../../../templates/jade/site';
+
+export async function getStaticPaths() {
+  const clinicas = await getCollection('clinicas');
+  return clinicas
+    .filter((c) => c.data.estilo === 'jade')
+    .flatMap((c) =>
+      rotasDa(c.data)
+        .filter((r) => r.rota)
+        .map((r) => ({
+          params: { slug: c.id, rota: r.rota },
+          props: { clinica: c.data, slug: c.id, rota: r.rota, titulo: r.titulo },
+        }))
+    );
+}
+
+const { clinica, slug, rota, titulo } = Astro.props;
+---
+<JadeLayout
+  title={`${titulo} | ${clinica.nome}`}
+  description={`${titulo} na ${clinica.nome}: o que é, quem precisa e como agendar.`}
+>
+  <JadeSite clinica={clinica} slug={slug} rota={rota} />
+</JadeLayout>

@@ -6,6 +6,7 @@ import Grafite from '../../templates/grafite/Grafite.astro';
 import Primarias from '../../templates/primarias/Primarias.astro';
 import Dourado from '../../templates/dourado/Dourado.astro';
 import Esmeralda from '../../templates/esmeralda/Esmeralda.astro';
+import Jade from '../../templates/jade/Jade.astro';
 import { corDoSlug } from '../../lib/cor';
 
 export async function getStaticPaths() {
@@ -13,10 +14,15 @@ export async function getStaticPaths() {
   return clinicas.map((c) => ({ params: { slug: c.id }, props: { clinica: c.data, slug: c.id } }));
 }
 
-const templates = { lavanda: Lavanda, grafite: Grafite, primarias: Primarias, dourado: Dourado, esmeralda: Esmeralda };
+const templates = { lavanda: Lavanda, grafite: Grafite, primarias: Primarias, dourado: Dourado, esmeralda: Esmeralda, jade: Jade };
 const { clinica, slug } = Astro.props;
 const Template = templates[clinica.estilo];
+// jade traz o próprio layout (JadeLayout); os demais estilos ficam dentro do DemoLayout.
 ---
-<DemoLayout clinica={clinica} cor={corDoSlug(slug)}>
+{clinica.estilo === 'jade' ? (
   <Template clinica={clinica} slug={slug} />
-</DemoLayout>
+) : (
+  <DemoLayout clinica={clinica} cor={corDoSlug(slug)}>
+    <Template clinica={clinica} slug={slug} />
+  </DemoLayout>
+)}

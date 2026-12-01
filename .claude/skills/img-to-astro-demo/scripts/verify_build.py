@@ -88,7 +88,9 @@ def main():
         referenciados |= set(re.findall(r"/_astro/([^\"')\s]+)", css))
 
         for tipo, html in paginas.items():
-            folhas = re.findall(r'<link rel="stylesheet"[^>]*>', html)
+            # só as folhas que o Astro empacota (/_astro/) contam: um estilo pode carregar CSS próprio
+            # e sem processamento de public/ (o jade carrega o kit da skill design-taste-frontend)
+            folhas = [f for f in re.findall(r'<link rel="stylesheet"[^>]*>', html) if "/_astro/" in f]
             if any("/_slug_." in f for f in folhas):
                 erros.append(f"{tipo}: CSS entrou no bundle da rota (_slug_.css), compartilhado por todos os estilos; use ?url, ver SKILL.md")
             if len(folhas) > 1:

@@ -1,0 +1,146 @@
+INTEGRAÇÃO SAÚDE OCUPACIONAL — wireframe ASCII tipado (4 modelos de página)
+Referência: reference/desktop/pagina-inteira/*.jpg (1244px) + reference/mobile/pagina-inteira/*.jpg (390px)
+Tags: [h1..h3] títulos · [t1..t3] textos · [btn:] botão · [lnk:] link · [ico:] ícone · [img:] imagem · [inp:] campo
+Regiões globais (iguais em todas as páginas): topbar, nav, cta-band, quick, footer, float
+
+══════════════════════════════════════════════════════════════════════════════
+GLOBAL — CABEÇALHO
+══════════════════════════════════════════════════════════════════════════════
+┌─ topbar ───────────────────────────────────────────────────────────────────┐
+│ [ico:phone][t3:(14) 3243-4051]  [ico:mail][t3:integraçãosaudeocupacional@…] │
+│ [ico:clock][t3:Segunda a sexta-feira das 7h30 às 11h00 / Domingo - FECHADO] │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ nav (fixo ao rolar; versão compacta com logo menor) ───────────────────────┐
+│ [img:logo]        [btn:Home] [lnk:Serviços ▾] [lnk:Treinamentos ▾]         │
+│                   [lnk:Sobre Nós] [lnk:Contato] [ico:search]               │
+│   ┌─ dropdown (Serviços: 16 itens / Treinamentos: 7 itens) ─┐               │
+│   │ [lnk:PGR (Programa De Gerenciamento De Riscos)] …        │               │
+│   └──────────────────────────────────────────────────────────┘               │
+│ mobile: [img:logo] … [ico:search] [btn:☰] → drawer com acordeões            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+══════════════════════════════════════════════════════════════════════════════
+MODELO A — HOME (/)
+══════════════════════════════════════════════════════════════════════════════
+┌─ hero (foto de fundo verde) ───────────────────────────────────────────────┐
+│        [h1:Exames Clínicos, Complementares, Laudos e Treinamentos]         │
+│ [t1:Somos especializados em Saúde e Segurança Ocupacional, e atendemos de  │
+│      forma profissional aos requisitos de nossos clientes.]                │
+│                           [btn:SAIBA MAIS]                                  │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ feat (sobrepõe a base do hero) ───────────────────────────────────────────┐
+│ ┌─ card ──────────┐ ┌─ card ───────────┐ ┌─ card ─────────────────┐         │
+│ │ [ico:capacete]  │ │ [ico:maleta]     │ │ [ico:documento]        │         │
+│ │ [h3:PGR (Progr… │ │ [h3:PCMSO - …]   │ │ [h3:P.P.P - Perfil …]  │         │
+│ │ [lnk:SAIBA MAIS+]│ │ [lnk:SAIBA MAIS+]│ │ [lnk:SAIBA MAIS +]     │         │
+│ └─────────────────┘ └──────────────────┘ └────────────────────────┘         │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ quote ────────────────────────────────────────────────────────────────────┐
+│ [h2:O Mais Alto Padrão De Clínica Médica!]   [t2:É uma satisfação muito … │
+│ [t3:EDINEIA MOURA - ENFERMEIRA RESPONSÁVEL]    … total disposição]         │
+│ [img:assinatura]                              [lnk:SAIBA MAIS +]           │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ about (foto diagonal à esquerda) ─────────────────────────────────────────┐
+│ [img:consultorio-360]  │ [t3:SOBRE NÓS]                                    │
+│                        │ [h2:Sobre a Integração Saúde Ocupacional]         │
+│                        │ [t2:Nossa clínica foi projetada para entregar …]  │
+│                        │ [h3:Nossos Valores]                               │
+│                        │ [ico:check][t2:Orientação ao cliente] [ico:check][t2:Segurança e saúde]│
+│                        │ [ico:check][t2:Transparência]        [ico:check][t2:Conduta Ética]    │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ depts (fundo verde com padrão de ícones) ─────────────────────────────────┐
+│ [t3:NOSSOS DEPARTAMENTOS]                                                  │
+│ [h2:Serviços de saúde e segurança do trabalho com horário agendado e in company]│
+│ grid de 14 × svc-card:                                                     │
+│ ┌─ svc-card ─┐ [ico:x] [h3:L.T.C.A - Laudo …] [lnk:SAIBA MAIS +]          │
+│ └────────────┘ (L.T.C.A, PCMAT, Covid-19, Exames Laboratoriais, Romberg,    │
+│                Audiometria, ASO, Toxicológico, Acuidade Visual, ECG,         │
+│                Avaliação Psicossocial, Espirometria, Radiografia, EEG)      │
+│ [t3:PRECISA DE UM ESPECIALISTA?]                                            │
+│ [h2:Você está no lugar certo! Agende um horário agora!]                    │
+│ [btn:AGENDE UM HORÁRIO]                                                     │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ trainings ────────────────────────────────────────────────────────────────┐
+│ [t3:APRENDA CONOSCO]  [h2:NOSSOS TREINAMENTOS]                             │
+│ 7 × trn-item: [ico:x] [h3:Eletricidade NR-10] [lnk:SAIBA MAIS +]           │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ form-embed (iframe Google Forms "Estamos ansiosos para atender você") ────┐
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ partners ─────────────────────────────────────────────────────────────────┐
+│ [h2:NOSSOS PARCEIROS] [t2:Veja quem confia no nosso trabalha e recomenda…] │
+│ [img:poupmed]                                                              │
+└────────────────────────────────────────────────────────────────────────────┘
+
+══════════════════════════════════════════════════════════════════════════════
+MODELO B — LISTA (/servicos/ e /treinamentos/)
+══════════════════════════════════════════════════════════════════════════════
+┌─ page-head (faixa cinza clara) ────────────────────────────────────────────┐
+│ [h1:Serviços]                                   [lnk:HOME] > [t3:SERVIÇOS] │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ list ─────────────────────────────────────────────────────────────────────┐
+│ [h2:Serviços de saúde e segurança do trabalho com horário agendado e in company]│
+│ grid de N × list-item: [ico:x] [h3:P.P.P - Perfil …] [lnk:SAIBA MAIS +]    │
+│ (Serviços: 17 itens · Treinamentos: 7 itens, h2 "Treinamentos que …")      │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ cta-band (verde) — igual ao CTA da Home ──────────────────────────────────┐
+
+══════════════════════════════════════════════════════════════════════════════
+MODELO C — PÁGINA INTERNA (17 serviços + 7 treinamentos)
+══════════════════════════════════════════════════════════════════════════════
+┌─ page-head ────────────────────────────────────────────────────────────────┐
+│ [h1:ASO – Atestado de Saúde Ocupacional]  [lnk:HOME] > [lnk:SERVIÇOS] > [t3:…]│
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ article ──────────────────────────────────────────────────────────────────┐
+│ [h2:O que é ASO (Atestado de Saúde Ocupacional)?]   (opcional)             │
+│ [t3:E] ← capitular em caixa verde  [t2:m primeiro lugar, ASO é …]          │
+│ [t2:parágrafos / ul / listas]                                               │
+│ [img:foto-do-servico]                                                       │
+│ [ico:seta-vermelha]  [btn:AGENDE SEU HORÁRIO]      (serviços)               │
+│ [h2:Aqui na Clínica Integração oferecemos esse treinamento…] (treinamentos) │
+│ [h3:Entre em contato conosco.] + form-embed Typeform (treinamentos)         │
+│ [t2:demais parágrafos, h2 de seção, listas]                                 │
+│ ─ divisor ─                                                                  │
+│ [h2:VISITE A NOSSA CLÍNICA SEM SAIR DE CASA]                               │
+│ [img:tour-360] (iframe tour virtual)                                       │
+└────────────────────────────────────────────────────────────────────────────┘
+
+══════════════════════════════════════════════════════════════════════════════
+MODELO D — SOBRE NÓS (/sobre-nos/) e CONTATO (/contato/)
+══════════════════════════════════════════════════════════════════════════════
+Sobre: page-head + about (igual à Home, texto da enfermeira) + cta-band
+Contato:
+┌─ page-head ─┐
+┌─ map (Google Maps, largura total) ─────────────────────────────────────────┐
+┌─ contact ──────────────────────────────────────────────────────────────────┐
+│ [h2:Fale Conosco]                                                          │
+│ ┌─ info ─────┐ ┌─ info ──────┐ ┌─ info ─────────────────────┐               │
+│ │[ico:pin]   │ │[ico:phone]  │ │[ico:mail]                  │               │
+│ │[h3:Endereço]│ │[h3:Telefone]│ │[h3:E-mail]                 │               │
+│ │[t2:RUA AGENOR…]│[t2:(14) 3243-4051/ Whatsapp…]│[t2:integracao…]│            │
+│ └────────────┘ └─────────────┘ └────────────────────────────┘               │
+│ [h2:Entre em contato agora]  form-embed (Google Forms)                     │
+└────────────────────────────────────────────────────────────────────────────┘
+
+══════════════════════════════════════════════════════════════════════════════
+GLOBAL — RODAPÉ E FLUTUANTES
+══════════════════════════════════════════════════════════════════════════════
+┌─ quick (3 faixas sobre fundo vermelho) ────────────────────────────────────┐
+│ ┌─ quick-item verde ───────────────────────┐ ┌─ quick-item azul-marinho ──┐ │
+│ │[h3:CASOS DE EMERGÊNCIA][t3:Teve alguma…] │ │[h3:SAC][t3:Ouvidoria …]    │ │
+│ │[btn:CLIQUE AQUI]                         │ │[btn:CLIQUE AQUI]           │ │
+│ └──────────────────────────────────────────┘ └────────────────────────────┘ │
+│          ┌─ quick-item verde ────────────────────────────┐                  │
+│          │[h3:GOOGLE MAPS][t3:Abra o endereço…][btn:CLIQUE AQUI]│           │
+│          └───────────────────────────────────────────────┘                  │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ footer (grafite escuro) ──────────────────────────────────────────────────┐
+│ [img:logo-grande] │ [h3:ENTRE EM CONTATO] [t3:ENDEREÇO:][t2:Rua Agenor…]  │
+│                   │ [t3:TELEFONE:][t2:(14) 3243-4051] [t3:EMAIL:][t2:…]    │
+│                   │ [h3:HORÁRIOS] [t3:Horário de atendimento: …][t3:Segunda…]│
+│ ─────────────────────────────────────────────────────────────────────────── │
+│ [img:logo-pequeno]   [t3:Integração Saúde Ocupacional. © 2021. …]          │
+│                      [img:tedmarketing]                                    │
+└────────────────────────────────────────────────────────────────────────────┘
+float: [btn:← ][btn:facebook][btn:instagram] (barra lateral esquerda)
+       [btn:whatsapp] (círculo verde, canto inferior esquerdo)
+       [btn:▲ topo] (canto inferior direito)

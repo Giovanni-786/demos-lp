@@ -6,6 +6,8 @@
 // - Subpáginas do estilo primarias só existem quando o JSON tem o campo:
 //   /blog/ precisa de `posts` e /concurso-de-bolsas/ precisa de `concurso`.
 // - Subpáginas do estilo esmeralda saem de `paginas` no JSON (uma rota por item).
+// - Subpáginas do estilo jade saem de `servicos`, `treinamentos` e dos contatos do JSON
+//   (src/templates/jade/site.ts → rotasDa): cada item que casa com o catálogo ganha página.
 
 export const ROTAS = [
   {
@@ -41,6 +43,18 @@ export const ROTAS = [
     arquivo: 'src/content/clinicas/exemplo-grafite.json',
     estilo: 'grafite',
     rotas: ['/demo/exemplo-grafite/'],
+  },
+  {
+    arquivo: 'src/content/clinicas/integracao-saude-ocupacional.json',
+    estilo: 'jade',
+    rotas: [
+      '/demo/integracao-saude-ocupacional/',
+      '/demo/integracao-saude-ocupacional/servicos/',
+      '/demo/integracao-saude-ocupacional/servicos/<item>/', // 16 serviços
+      '/demo/integracao-saude-ocupacional/treinamentos/',
+      '/demo/integracao-saude-ocupacional/treinamentos/<item>/', // 6 treinamentos
+      '/demo/integracao-saude-ocupacional/creditos/',
+    ],
   },
   {
     arquivo: 'src/content/clinicas/_pet-care.json',

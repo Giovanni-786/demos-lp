@@ -1,0 +1,16 @@
+---
+// Estilo "jade" (saúde ocupacional): a home (/demo/<slug>/). Este estilo traz o próprio layout
+// (JadeLayout, com o kit da skill design-taste-frontend); o [slug].astro não o embrulha no
+// DemoLayout. As demais páginas saem de src/pages/demo/[slug]/[...rota].astro.
+import JadeLayout from '../../layouts/JadeLayout.astro';
+import JadeSite from './JadeSite.astro';
+import { FOTOS } from './fotos';
+
+const { clinica, slug } = Astro.props;
+const cidade = clinica.cidades?.[0];
+const titulo = `${clinica.nome}: clínica de saúde ocupacional${cidade ? ` em ${cidade}` : ''}`;
+const descricao = `Exames admissionais e periódicos, laudos e treinamentos das NRs para empresas${cidade ? ` de ${cidade}` : ''}, com horário agendado.`;
+---
+<JadeLayout title={titulo} description={descricao} image={FOTOS.hero.src} moments={['word-highlight', 'photo-chapters']}>
+  <JadeSite clinica={clinica} slug={slug} rota="" />
+</JadeLayout>

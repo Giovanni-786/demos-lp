@@ -1,0 +1,50 @@
+{
+  "nome": "Integração Saúde Ocupacional",
+  "estilo": "jade",
+  "logo": "integracao-logo.png",
+  "descricao": "Recebemos profissionais de todas as áreas em salas climatizadas, com materiais *aferidos regularmente*, para que cada um exerça o seu trabalho com segurança e comodidade.",
+  "endereco": "Rua Agenor Meira, Centro, Bauru",
+  "bairro": "Centro",
+  "cidades": [
+    "Bauru"
+  ],
+  "telefone": "(14) 3243-4051",
+  "whatsapp": "(14) 99703-2553",
+  "whatsappMensagem": "Olá! Gostaria de agendar um horário na Integração Saúde Ocupacional.",
+  "agendamento": "https://vgfdtqrodj5.typeform.com/to/tMkm3gpX?typeform-source=integracaosaudeocupacional.com.br",
+  "tour360": "https://monteseutour.com/brasil/viewer/index.php?code=8f85517967795eeef66c225f7883bdcb",
+  "email": "integracaosaudeocupacional@gmail.com",
+  "horarios": [
+    "Segunda a sexta: 7h30 às 11h e 13h às 17h30",
+    "Domingo: fechado"
+  ],
+  "instagram": "emintegracaosaudeocupacional",
+  "facebook": "integracaosaudeocupacional",
+  "servicos": [
+    "PGR",
+    "PCMSO",
+    "PPP",
+    "LTCAT",
+    "PCMAT",
+    "Exames Laboratoriais",
+    "Teste de Romberg",
+    "Audiometria",
+    "ASO",
+    "Toxicológico",
+    "Acuidade Visual",
+    "Eletrocardiograma",
+    "Avaliação Psicossocial e Psicológica",
+    "Espirometria",
+    "Radiografia",
+    "Eletroencefalograma (EEG)"
+  ],
+  "treinamentos": [
+    "Eletricidade NR-10",
+    "Brigada de Incêndio",
+    "EPI",
+    "Trabalho em Altura (NR-35)",
+    "Espaços Confinados",
+    "CIPA"
+  ],
+  "mapa": "integracao-map.json"
+}
