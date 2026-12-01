@@ -1,17 +1,18 @@
 ---
-// Estilo "jade" — clínica de saúde e segurança do trabalho, refeito com a skill
+// Estilo "jade" — clínica de saúde e segurança do trabalho, no sistema da skill
 // design-taste-frontend (kit em public/assets, sem edição; layout em src/layouts/JadeLayout.astro).
 //
 // type: service (page-type service, site-kind other)
-// deal: hero split · cores do logo da clínica (start.mjs brand: branco, azul-marinho #0e152f,
-//   verde do logo escurecido para #007f42) · tipos red-hat · nav-centre · footer-dark ·
-//   close-photo · rhythm surface-pairs (dúvidas e contato na faixa --g-alt) · buttons tonal ·
-//   marca: o logo da clínica no lugar do arc
-// moments: word-highlight em #clinica (a frase da clínica, palavra a palavra) e photo-chapters em
-//   #programas (programas, laudos e treinamentos, uma foto por capítulo)
-// home, em telas de 1440x900: hero 1 · #exames 1 (peek-list) · #clinica 1 (statement) ·
-//   #programas 3 (photo-chapters) · #duvidas 1 · #contato 1 (mapa fx-map) · footer.closing 1
+// deal: hero split · cores do logo da clínica (branco, azul-marinho #0e152f, verde #007f42) ·
+//   tipos red-hat · nav-centre · footer-dark · close-photo · rhythm surface-pairs · buttons tonal ·
+//   marca: o logo da clínica
+// moments (só na home): word-highlight em #clinica e photo-chapters em #programas
+// home: hero · #exames (peek-list) · #servicos (todos os exames, programas e treinamentos) ·
+//   #programas (capítulos) · #clinica (frase) · #sobre (valores e tour 360°) · #faq ·
+//   #contato (mapa) · #agendar (formulário do WhatsApp) · footer.closing
+// páginas: listas de serviços e treinamentos, cada exame e treinamento, Sobre nós, Contato, créditos.
 // Fotos: stand-ins do Wikimedia Commons (fotos.ts); nenhuma é da clínica.
+import FormZap from './FormZap.astro';
 import { blocos, trechos, type ItemCatalogo } from './catalogo';
 import { FOTOS, type Foto, type FotoId } from './fotos';
 import {
@@ -23,7 +24,9 @@ import {
   rotasDa,
   servicosDa,
   telefoneUrl,
+  temContato,
   treinamentosDa,
+  whatsappBase,
   whatsappUrl,
   type Clinica,
   type Oferta,
@@ -33,7 +36,7 @@ import {
 interface Props {
   clinica: Clinica;
   slug: string;
-  // '' = home; 'servicos', 'servicos/<item>', 'treinamentos', 'creditos'...
+  // '' = home; 'servicos', 'servicos/<item>', 'treinamentos', 'sobre-nos', 'contato', 'creditos'
   rota: string;
 }
 const { clinica, slug, rota } = Astro.props;
@@ -54,11 +57,15 @@ const base = `/demo/${slug}/`;
 const ancora = (id: string) => (home ? `#${id}` : `${base}#${id}`);
 const urlLista = (s: Secao) => `${base}${s}/`;
 const urlItem = (s: Secao, item: ItemCatalogo) => `${base}${s}/${item.slug}/`;
+const urlSobre = `${base}sobre-nos/`;
+const comContato = temContato(clinica);
+const urlContato = comContato ? `${base}contato/` : null;
 const ext = (href: string | null | undefined) => (href && ehExterno(href) ? { target: '_blank', rel: 'noopener' } : {});
 
 // A ação principal: o agendamento on-line do JSON; sem ele, o WhatsApp ou o telefone.
 const agendar = clinica.agendamento ?? agendarUrl(clinica, clinica.whatsappMensagem ?? 'Olá! Gostaria de agendar um horário.');
 const zap = whatsappUrl(clinica, clinica.whatsappMensagem);
+const zapBase = whatsappBase(clinica);
 const tel = telefoneUrl(clinica);
 
 // Ofertas
@@ -75,6 +82,8 @@ const exames = servicos.filter((o) => !o.item || !PROGRAMAS.has(o.item.slug));
 const programas = servicos.filter((o) => o.item && PROGRAMAS.has(o.item.slug));
 const tem = (slugItem: string) => servicos.some((o) => o.item?.slug === slugItem);
 const comPagina = (lista: Oferta[]) => lista.filter((o): o is Oferta & { item: ItemCatalogo } => Boolean(o.item));
+const temTrein = treinamentos.length > 0;
+const urlOferta = (o: Oferta) => (o.item ? urlItem(o.secao, o.item) : urlContato);
 
 // Fotos de cada página de item (stand-ins; sem foto, o topo fica só com o texto).
 const fotoDoItem: Record<string, FotoId> = {
@@ -96,16 +105,35 @@ const fotoDoItem: Record<string, FotoId> = {
   cipa: 'obra',
 };
 
-// Endereço: rua e bairro (sem número nem CEP); a primeira parte é a rua.
+// Endereço como o JSON dá ("Rua Agenor Meira, 3-73 – Centro, Bauru-SP, 17010-220"):
+// rua e número na primeira linha, cidade e CEP na segunda.
 const endereco = clinica.endereco;
-const [rua, ...restoEndereco] = (endereco ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+const partesEndereco = (endereco ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+const rua = partesEndereco[0];
+const enderecoLinha1 = partesEndereco.slice(0, 2).join(', ');
+const enderecoLinha2 = partesEndereco.slice(2).join(', ');
 const cidade = clinica.cidades?.[0];
+const buscaMapa = rua ? mapaBusca([rua, clinica.bairro, cidade].filter(Boolean).join(', ')) : null;
 const horarios = horariosDa(clinica);
 const horarioLinha = horarios.length ? `${horarios[0].dias}, ${horarios[0].horas}` : null;
 
-// ---------- home ----------
+// ---------- textos ----------
 const h1 = cidade ? `Clínica de saúde ocupacional em ${cidade}` : 'Clínica de saúde ocupacional';
-const lead = `Exames admissionais e periódicos, audiometria, laudos${treinamentos.length ? ' e treinamentos das NRs' : ''} para empresas e trabalhadores, com horário agendado${rua ? ` na ${rua}` : ''}.`;
+const lead = `Exames admissionais e periódicos, audiometria, laudos${temTrein ? ' e treinamentos das NRs' : ''} para empresas e trabalhadores, com horário agendado${rua ? ` na ${rua}` : ''}.`;
+const slogan = clinica.slogan ?? 'Saúde e segurança para quem faz a sua empresa acontecer';
+const sobreTexto = `Atendemos empresas e trabalhadores com exames ocupacionais, exames complementares, programas e laudos${
+  temTrein ? ', além de treinamentos de segurança do trabalho' : ''
+}. Nosso compromisso é ajudar a sua empresa a cumprir as Normas Regulamentadoras e a cuidar de quem faz o trabalho acontecer.`;
+const valores = clinica.diferenciais?.length
+  ? clinica.diferenciais.map((d) => d.titulo).slice(0, 6)
+  : ['Orientação ao cliente', 'Segurança e saúde', 'Transparência', 'Conduta ética'];
+
+// A frase da clínica (word-highlight): `descricao` do JSON, *trecho* vira o destaque.
+const frase =
+  clinica.descricao ??
+  'Fazemos os exames ocupacionais, os programas e os laudos que a sua empresa precisa manter em dia, com *horário agendado* para cada trabalhador.';
+const partesFrase = frase.split('*');
+const fraseLimpa = frase.replaceAll('*', '');
 
 // Exames com foto própria: a peek-list troca a foto ao passar por cada linha.
 type Linha = { slug: string; nome: string; linha: string; valor: string; foto: FotoId };
@@ -118,7 +146,6 @@ const LINHAS: Linha[] = [
 const linhas = LINHAS.filter((l) => tem(l.slug)).slice(0, 4);
 
 // Capítulos (photo-chapters): só com três ou mais.
-const temTrein = treinamentos.length > 0;
 const SIGLAS: Record<string, string> = {
   'eletricidade-nr-10': 'NR-10',
   'trabalho-em-altura-nr-35': 'NR-35',
@@ -147,12 +174,6 @@ const capitulos = [
 ].filter((c): c is { titulo: string; texto: string; foto: FotoId } => Boolean(c));
 const comCapitulos = capitulos.length >= 3;
 
-// A frase da clínica (word-highlight): `descricao` do JSON, *trecho* vira o destaque.
-const frase =
-  clinica.descricao ??
-  'Fazemos os exames ocupacionais, os programas e os laudos que a sua empresa precisa manter em dia, com *horário agendado* para cada trabalhador.';
-const partesFrase = frase.split('*');
-
 // Dúvidas: só as que valem para o que a clínica oferece.
 const duvidas = [
   tem('audiometria') && {
@@ -173,22 +194,33 @@ const duvidas = [
   },
   agendar && {
     q: 'Como agendo um exame?',
-    a: `${clinica.agendamento ? 'Pelo agendamento on-line' : 'Pelo WhatsApp ou por telefone'}${horarios.length ? `, ${horarios[0].dias.toLowerCase()}` : ''}. Leve um documento com foto e o pedido da empresa.`,
+    a: `${clinica.agendamento ? 'Pelo agendamento on-line, pelo WhatsApp ou por telefone' : 'Pelo WhatsApp ou por telefone'}${horarios.length ? `, ${horarios[0].dias.toLowerCase()}` : ''}. Leve um documento com foto e o pedido da empresa.`,
   },
 ].filter((d): d is { q: string; a: string } => Boolean(d));
+
+// Atalhos (os antigos "Agende pelo WhatsApp", "Ligue para a clínica" e "Como chegar").
+const atalhos = [
+  zap && { titulo: 'Agende pelo WhatsApp', texto: 'Marque exames e tire suas dúvidas direto pela conversa.', href: zap, rotulo: 'Abrir conversa' },
+  tel && { titulo: 'Ligue para a clínica', texto: clinica.telefone!, href: tel, rotulo: 'Ligar' },
+  buscaMapa && { titulo: 'Como chegar', texto: 'Abra o endereço da clínica direto no mapa do seu celular.', href: buscaMapa, rotulo: 'Ver no mapa' },
+].filter((a): a is { titulo: string; texto: string; href: string; rotulo: string } => Boolean(a));
 
 // ---------- páginas internas ----------
 const item = pagina.tipo === 'item' ? pagina.item : null;
 const secaoItem = pagina.tipo === 'item' ? pagina.secao : null;
+const ehTreinamento = secaoItem === 'treinamentos';
 const fotoItem = item ? FOTOS[fotoDoItem[item.slug] as FotoId] : undefined;
 const outros =
   pagina.tipo === 'item'
     ? comPagina(pagina.secao === 'servicos' ? servicos : treinamentos).filter((o) => o.item.slug !== pagina.item.slug).slice(0, 5)
     : [];
+const pedirTreinamento = item && ehTreinamento ? whatsappUrl(clinica, `Olá! Tenho interesse no treinamento: ${item.curto}.`) : null;
+const perguntarItem = item && !ehTreinamento ? whatsappUrl(clinica, `Olá! Tenho uma dúvida sobre: ${item.curto}.`) : null;
 const ano = new Date().getFullYear();
 const fotosUsadas = Object.values(FOTOS);
 const insta = redeUrl(clinica.instagram, 'https://www.instagram.com/');
 const face = redeUrl(clinica.facebook, 'https://www.facebook.com/');
+const opcoesForm = [...servicos, ...treinamentos].map((o) => o.nome);
 
 const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
   src: f.src,
@@ -211,12 +243,12 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
     </a>
     <nav class="nav__links" aria-label="Principal">
       <div class="nav__item">
-        <a class="nav__link" href={ancora('exames')}>Exames <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+        <a class="nav__link" href={urlLista('servicos')} aria-current={pagina.tipo === 'lista' && pagina.secao === 'servicos' ? 'page' : undefined}>Serviços <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
         <div class="nav__menu">
           <div class="wrap grid">
             <div class="menu-col span-3">
               <p class="t-label">Exames</p>
-              {comPagina(exames).slice(0, 6).map((o) => <a href={urlItem('servicos', o.item)}>{o.nome}</a>)}
+              {comPagina(exames).slice(0, 8).map((o) => <a href={urlItem('servicos', o.item)}>{o.nome}</a>)}
             </div>
             {programas.length > 0 && (
               <div class="menu-col span-3">
@@ -232,15 +264,16 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
             )}
             <a class="menu-card span-3 start-10" href={urlLista('servicos')}>
               <div class="panel"><img class="frame__img" src={FOTOS.aso.src} srcset={FOTOS.aso.srcset} sizes="320px" alt={FOTOS.aso.alt} width={FOTOS.aso.w} height={FOTOS.aso.h} data-source="stand-in" data-subject="exame clínico" /></div>
-              <span class="t-card">Todos os exames</span>
+              <span class="t-card">Todos os serviços</span>
               <span class="t-small muted">{servicos.length} exames, programas e laudos</span>
             </a>
           </div>
         </div>
       </div>
-      {comCapitulos && <div class="nav__item"><a class="nav__link" href={ancora('programas')}>Programas</a></div>}
+      {temTrein && <div class="nav__item"><a class="nav__link" href={urlLista('treinamentos')} aria-current={pagina.tipo === 'lista' && pagina.secao === 'treinamentos' ? 'page' : undefined}>Treinamentos</a></div>}
+      <div class="nav__item"><a class="nav__link" href={urlSobre} aria-current={pagina.tipo === 'sobre' ? 'page' : undefined}>Sobre nós</a></div>
       {duvidas.length > 0 && <div class="nav__item"><a class="nav__link" href={ancora('faq')}>Dúvidas</a></div>}
-      <div class="nav__item"><a class="nav__link" href={ancora('contato')}>Contato</a></div>
+      {urlContato && <div class="nav__item"><a class="nav__link" href={urlContato} aria-current={pagina.tipo === 'contato' ? 'page' : undefined}>Contato</a></div>}
     </nav>
     <div class="nav__actions">
       {agendar && <a class="btn btn--primary" href={agendar} {...ext(agendar)}>Agendar horário</a>}
@@ -263,7 +296,7 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
               {agendar && (
                 <a class="btn btn--primary" href={agendar} {...ext(agendar)}>Agendar horário<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
               )}
-              <a class="btn btn--secondary" href="#exames">Ver os exames</a>
+              <a class="btn btn--secondary" href="#servicos">Ver os exames</a>
             </div>
           </div>
           <div class="hero__media span-6 start-7">
@@ -292,7 +325,7 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
                     <li data-peek-to={l.slug} tabindex="0"><span class="rows__name">{l.nome}</span><p>{l.linha}</p><span class="rows__value">{l.valor}</span></li>
                   ))}
                 </ul>
-                <a class="link" href={urlLista('servicos')}>Ver os {servicos.length} exames e laudos</a>
+                <a class="link" href="#servicos">Ver os {servicos.length} exames e laudos</a>
               </div>
               <div class="frame frame--photo frame--fill span-6 start-7">
                 {linhas.map((l, i) => (
@@ -303,25 +336,33 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
           ) : (
             <div class="grid grid--top fill">
               <div class="span-5 stack-5">
-                <ul class="rows">
-                  {exames.slice(0, 6).map((o) => (
-                    <li><span class="rows__name">{o.nome}</span></li>
-                  ))}
-                </ul>
-                <a class="link" href={urlLista('servicos')}>Ver os {servicos.length} exames e laudos</a>
+                <ul class="rows">{exames.slice(0, 6).map((o) => <li><span class="rows__name">{o.nome}</span></li>)}</ul>
+                <a class="link" href="#servicos">Ver os {servicos.length} exames e laudos</a>
               </div>
               <div class="frame frame--photo frame--fill span-6 start-7">
-                <img class="frame__img" {...img(FOTOS.aso, '(max-width: 1023px) 100vw, 640px', { loading: 'lazy', decoding: 'async' })} />
+                <img class="frame__img" {...img(FOTOS.aso, '960px', { loading: 'lazy', decoding: 'async' })} />
               </div>
             </div>
           )}
         </div>
       </section>
 
-      <section class="section statement" id="clinica" data-moment="word-highlight" aria-label="A clínica">
+      <section class="section" id="servicos" aria-labelledby="servicos-h">
         <div class="wrap">
-          <p class="t-label">A clínica</p>
-          <p class="mo-wh__text">{partesFrase.map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</p>
+          <div class="section-head">
+            <h2 id="servicos-h">Todos os exames</h2>
+            <p>{exames.length} exames ocupacionais e complementares, com horário agendado.</p>
+          </div>
+          <div class="grid grid--top">
+            {[exames.slice(0, Math.ceil(exames.length / 2)), exames.slice(Math.ceil(exames.length / 2))].map((metade, i) => (
+              <ul class:list={['rows', i === 0 ? 'span-5' : 'span-6 start-7']}>
+                {metade.map((o) => {
+                  const href = urlOferta(o);
+                  return <li>{href ? <a class="rows__name link" href={href}>{o.nome}</a> : <span class="rows__name">{o.nome}</span>}{o.item && <p>{o.item.linha}</p>}</li>;
+                })}
+              </ul>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -345,6 +386,71 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
         </section>
       )}
 
+      {(programas.length > 0 || temTrein) && (
+        <section class="section" id="lista-programas" aria-labelledby="lista-programas-h">
+          <div class="wrap">
+            <div class="section-head">
+              <h2 id="lista-programas-h">Todos os programas, laudos e treinamentos</h2>
+              <p>Cada um tem a sua página, com o que é, quem precisa e como funciona.</p>
+            </div>
+            <div class="grid grid--top">
+              {programas.length > 0 && (
+                <div class="span-5 stack-4">
+                  <p class="t-label">Programas e laudos</p>
+                  <ul class="rows">
+                    {comPagina(programas).map((o) => <li><a class="rows__name link" href={urlItem('servicos', o.item)}>{o.nome}</a><p>{o.item.linha}</p></li>)}
+                  </ul>
+                </div>
+              )}
+              {temTrein && (
+                <div class:list={['stack-4', programas.length > 0 ? 'span-6 start-7' : 'span-5']}>
+                  <p class="t-label">Treinamentos</p>
+                  <ul class="rows">
+                    {treinamentos.map((o) => {
+                      const href = urlOferta(o);
+                      return <li>{href ? <a class="rows__name link" href={href}>{o.nome}</a> : <span class="rows__name">{o.nome}</span>}{o.item && <p>{o.item.linha}</p>}</li>;
+                    })}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section class="section statement" id="clinica" data-moment="word-highlight" aria-label="A clínica">
+        <div class="wrap">
+          <p class="t-label">A clínica</p>
+          <p class="mo-wh__text">{partesFrase.map((p, i) => (i % 2 ? <strong>{p}</strong> : p))}</p>
+        </div>
+      </section>
+
+      <section class="section" id="sobre" style="--h: 1; --hm: 2" aria-labelledby="sobre-h">
+        <div class="wrap grid grid--top">
+          <div class="span-5 stack-5">
+            <p class="t-label">Sobre nós</p>
+            <h2 id="sobre-h">{slogan}</h2>
+            <p>{sobreTexto}</p>
+            <div class="stack-4">
+              <h3>Nossos valores</h3>
+              <ul class="rows">{valores.map((v) => <li><span class="rows__name">{v}</span></li>)}</ul>
+            </div>
+            <a class="link" href={urlSobre}>Ler mais sobre a clínica</a>
+          </div>
+          <div class="span-6 start-7">
+            {clinica.tour360 ? (
+              <div class="embed-tour embed-tour--alto">
+                <iframe src={clinica.tour360} title={`Tour virtual 360° da ${clinica.nome}`} loading="lazy" allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking" allowfullscreen></iframe>
+              </div>
+            ) : (
+              <div class="frame frame--photo" style="aspect-ratio: 4 / 5">
+                <img class="frame__img" {...img(FOTOS.acuidade, '960px', { loading: 'lazy', decoding: 'async' })} />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       {duvidas.length > 0 && (
         <section class="section ground-surface" id="faq" aria-labelledby="faq-h">
           <div class="wrap grid grid--top">
@@ -361,75 +467,125 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
           </div>
         </section>
       )}
+    </>
+  )}
 
-      <section class="section ground-surface" id="contato" aria-labelledby="contato-h">
-        <div class="wrap grid grid--top">
-          <div class="span-5 stack-5">
+  {(home || pagina.tipo === 'contato') && comContato && (
+    <section class:list={['section', 'ground-surface', { artigo: !home }]} id="contato" aria-labelledby="contato-h">
+      <div class="wrap grid grid--top">
+        <div class="span-5 stack-5">
+          {home ? (
             <h2 id="contato-h">Onde fica a clínica</h2>
-            {endereco && (
-              <div class="stack-4">
-                <address class="visit__address">{rua}{restoEndereco.length > 0 && <><br />{restoEndereco.join(', ')}</>}</address>
-                <a class="link" href={mapaBusca(endereco)} target="_blank" rel="noopener">Ver no mapa</a>
+          ) : (
+            <>
+              <p class="hero__kicker"><a class="link" href={base}>Início</a></p>
+              <h1 id="contato-h">Fale conosco</h1>
+              <div class="btn-row">
+                {agendar && <a class="btn btn--primary" href={agendar} {...ext(agendar)}>Agendar horário<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>}
+                {zap && <a class="btn btn--secondary" href={zap} target="_blank" rel="noopener">Conversar no WhatsApp</a>}
+              </div>
+            </>
+          )}
+          {endereco && (
+            <div class="stack-4">
+              <address class="visit__address">{enderecoLinha1}{enderecoLinha2 && <><br />{enderecoLinha2}</>}</address>
+              {buscaMapa && <a class="link" href={buscaMapa} target="_blank" rel="noopener">Ver no mapa</a>}
+            </div>
+          )}
+          {horarios.length > 0 && (
+            <dl class="hours" data-tz="America/Sao_Paulo">
+              {horarios.map((h) => (<><dt data-days={h.codigo || undefined}>{h.dias}</dt><dd>{h.horas}</dd></>))}
+            </dl>
+          )}
+          <ul class="visit__rows">
+            {clinica.telefone && <li><span>Telefone</span><a href={tel!}>{clinica.telefone}</a></li>}
+            {clinica.whatsapp && <li><span>WhatsApp</span><a href={whatsappUrl(clinica)!} target="_blank" rel="noopener">{clinica.whatsapp}</a></li>}
+            {clinica.email && <li><span>E-mail</span><a href={`mailto:${clinica.email}`}>{clinica.email}</a></li>}
+          </ul>
+        </div>
+        <div class="span-6 start-7">
+          {clinica.mapa ? (
+            <div class="cx cx-map" data-cx-map={`/assets/img/${clinica.mapa}`}>
+              <div class="cx-map__ground">
+                <svg class="cx-map__svg" role="img" aria-label={`Mapa das ruas em volta da ${clinica.nome}${rua ? `, na ${rua}` : ''}`}></svg>
+                <div class="cx-map__pin" aria-hidden="true"><span class="cx-map__halo"></span><span class="cx-map__dot"></span><span class="cx-map__tag">{clinica.nome}</span></div>
+                <div class="cx-map__scale" aria-hidden="true"><span></span>200 m</div>
+              </div>
+            </div>
+          ) : (
+            <div class="frame frame--photo" style="aspect-ratio: 4 / 3">
+              <img class="frame__img" {...img(FOTOS.aso, '960px', { loading: 'lazy', decoding: 'async' })} />
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {(home || pagina.tipo === 'contato') && zapBase && (
+    <section class:list={['section', { artigo: !home }]} id="agendar" aria-labelledby="agendar-h">
+      <div class="wrap grid grid--top">
+        <div class="span-5 stack-5">
+          <h2 id="agendar-h">Estamos prontos para atender você</h2>
+          <p>Preencha os dados e continue a conversa pelo WhatsApp, ou use um dos atalhos.</p>
+          <ul class="rows">
+            {atalhos.map((a) => (
+              <li><a class="rows__name link" href={a.href} {...ext(a.href)}>{a.titulo}</a><p>{a.texto}</p></li>
+            ))}
+          </ul>
+        </div>
+        <div class="span-6 start-7 agendar__form">
+          <FormZap acao={zapBase} opcoes={opcoesForm} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  {pagina.tipo === 'lista' && (
+    <>
+      <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+        <div class="wrap"><div class="hero-text grid hero__grid">
+          <div class="hero__text span-5">
+            <p class="hero__kicker"><a class="link" href={base}>Início</a></p>
+            <h1 id="hero-h">{atual.titulo}</h1>
+            <p class="hero__lead">{pagina.secao === 'servicos'
+              ? `${exames.length} exames ocupacionais e complementares e ${programas.length} programas e laudos para a sua empresa manter em dia, com horário agendado.`
+              : `${treinamentos.length} treinamentos das Normas Regulamentadoras para a sua equipe, com parte teórica e prática.`}</p>
+            {agendar && (
+              <div class="btn-row">
+                <a class="btn btn--primary" href={agendar} {...ext(agendar)}>Agendar horário<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
               </div>
             )}
-            {horarios.length > 0 && (
-              <dl class="hours" data-tz="America/Sao_Paulo">
-                {horarios.map((h) => (<><dt data-days={h.codigo || undefined}>{h.dias}</dt><dd>{h.horas}</dd></>))}
-              </dl>
-            )}
-            <ul class="visit__rows">
-              {clinica.telefone && <li><span>Telefone</span><a href={tel!}>{clinica.telefone}</a></li>}
-              {clinica.whatsapp && <li><span>WhatsApp</span><a href={whatsappUrl(clinica)!} target="_blank" rel="noopener">Abrir conversa</a></li>}
-              {clinica.email && <li><span>E-mail</span><a href={`mailto:${clinica.email}`}>Enviar e-mail</a></li>}
-            </ul>
           </div>
-          <div class="span-6 start-7">
-            {clinica.mapa ? (
-              <div class="cx cx-map" data-cx-map={`/assets/img/${clinica.mapa}`}>
-                <div class="cx-map__ground">
-                  <svg class="cx-map__svg" role="img" aria-label={`Mapa das ruas em volta da ${clinica.nome}${endereco ? `, na ${endereco}` : ''}`}></svg>
-                  <div class="cx-map__pin" aria-hidden="true"><span class="cx-map__halo"></span><span class="cx-map__dot"></span><span class="cx-map__tag">{clinica.nome}</span></div>
-                  <div class="cx-map__scale" aria-hidden="true"><span></span>200 m</div>
+          <div class="hero__media span-6 start-7">
+            <img {...img(pagina.secao === 'servicos' ? FOTOS.aso : FOTOS.treino, '(max-width: 1023px) 100vw, 1280px', { fetchpriority: 'high' })} />
+          </div>
+        </div></div>
+      </section>
+      <section class="section artigo" id="lista" aria-labelledby="lista-h">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="lista-h">{pagina.secao === 'servicos' ? 'Serviços de saúde e segurança do trabalho' : 'Treinamentos das NRs'}</h2>
+            <p>Cada item tem a sua página, com o que é, quem precisa e como se preparar.</p>
+          </div>
+          <div class="grid grid--top">
+            {(pagina.secao === 'servicos' ? [['Exames', exames], ['Programas e laudos', programas]] as const : [['Treinamentos', treinamentos]] as const)
+              .filter(([, lista]) => lista.length > 0)
+              .map(([titulo, lista], i) => (
+                <div class:list={['stack-4', i === 0 ? 'span-5' : 'span-6 start-7']}>
+                  <p class="t-label">{titulo}</p>
+                  <ul class="rows">
+                    {lista.map((o) => {
+                      const href = urlOferta(o);
+                      return <li>{href ? <a class="rows__name link" href={href}>{o.nome}</a> : <span class="rows__name">{o.nome}</span>}{o.item && <p>{o.item.linha}</p>}</li>;
+                    })}
+                  </ul>
                 </div>
-              </div>
-            ) : (
-              <div class="frame frame--photo" style="aspect-ratio: 4 / 3">
-                <img class="frame__img" {...img(FOTOS.aso, '(max-width: 1023px) 100vw, 640px', { loading: 'lazy', decoding: 'async' })} />
-              </div>
-            )}
+              ))}
           </div>
         </div>
       </section>
     </>
-  )}
-
-  {pagina.tipo === 'lista' && (
-    <section class="section artigo" id="lista" aria-labelledby="lista-h">
-      <div class="wrap">
-        <div class="section-head">
-          <h1 id="lista-h">{atual.titulo}</h1>
-          <p>{pagina.secao === 'servicos'
-            ? 'Os exames que o PCMSO da sua empresa pede e os programas e laudos que ela precisa manter em dia.'
-            : 'Treinamentos das Normas Regulamentadoras para a sua equipe, com parte teórica e prática.'}</p>
-        </div>
-        <div class="grid grid--top">
-          {(pagina.secao === 'servicos' ? [['Exames', exames], ['Programas e laudos', programas]] as const : [['Treinamentos', treinamentos]] as const)
-            .filter(([, lista]) => lista.length > 0)
-            .map(([titulo, lista], i) => (
-              <div class:list={['stack-4', i === 0 ? 'span-5' : 'span-6 start-7']}>
-                <p class="t-label">{titulo}</p>
-                <ul class="rows">
-                  {lista.map((o) => (
-                    <li>
-                      {o.item ? <a class="rows__name link" href={urlItem(pagina.secao, o.item)}>{o.nome}</a> : <span class="rows__name">{o.nome}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-        </div>
-      </div>
-    </section>
   )}
 
   {item && secaoItem && (
@@ -443,6 +599,7 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
             {agendar && (
               <div class="btn-row">
                 <a class="btn btn--primary" href={agendar} {...ext(agendar)}>Agendar horário<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
+                {pedirTreinamento && <a class="btn btn--secondary" href={pedirTreinamento} target="_blank" rel="noopener">Pedir este treinamento</a>}
               </div>
             )}
           </div>
@@ -467,19 +624,38 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
                 <p>{trechos(b.texto).map(([t, forte]) => (forte ? <strong>{t}</strong> : t))}</p>
               )
             )}
+            <div class="artigo__fim stack-4">
+              {ehTreinamento ? (
+                <>
+                  <h3>Na {clinica.nome}, sua equipe faz este treinamento com toda segurança e praticidade.</h3>
+                  <p>Entre em contato conosco para combinar a turma, a data e o local.</p>
+                </>
+              ) : (
+                <>
+                  <h3>Agende o exame com horário marcado.</h3>
+                  {horarioLinha && <p>Atendimento {horarioLinha.charAt(0).toLowerCase() + horarioLinha.slice(1)}.</p>}
+                </>
+              )}
+              <div class="btn-row">
+                {ehTreinamento
+                  ? pedirTreinamento && <a class="btn btn--secondary" href={pedirTreinamento} target="_blank" rel="noopener">Pedir este treinamento</a>
+                  : perguntarItem && <a class="btn btn--secondary" href={perguntarItem} target="_blank" rel="noopener">Tirar uma dúvida</a>}
+              </div>
+            </div>
           </div>
           {outros.length > 0 && (
             <div class="span-5 start-8 stack-4">
-              <p class="t-label">{secaoItem === 'servicos' ? 'Outros exames e laudos' : 'Outros treinamentos'}</p>
+              <p class="t-label">{ehTreinamento ? 'Outros treinamentos' : 'Outros exames e laudos'}</p>
               <ul class="rows">
-                {outros.map((o) => <li><a class="rows__name link" href={urlItem(secaoItem, o.item)}>{o.nome}</a></li>)}
+                {outros.map((o) => <li><a class="rows__name link" href={urlItem(secaoItem, o.item)}>{o.nome}</a><p>{o.item.linha}</p></li>)}
               </ul>
+              <a class="link" href={urlLista(secaoItem)}>{ehTreinamento ? 'Ver todos os treinamentos' : 'Ver todos os serviços'}</a>
             </div>
           )}
         </div>
       </section>
 
-      {clinica.tour360 && secaoItem === 'servicos' && (
+      {clinica.tour360 && !ehTreinamento && (
         <section class="section artigo" id="tour" aria-labelledby="tour-h">
           <div class="wrap stack-6">
             <div class="section-head">
@@ -487,13 +663,63 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
               <p>Tour virtual em 360° pelas salas de atendimento.</p>
             </div>
             <div class="embed-tour">
-              <iframe
-                src={clinica.tour360}
-                title={`Tour virtual 360° da ${clinica.nome}`}
-                loading="lazy"
-                allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking"
-                allowfullscreen
-              ></iframe>
+              <iframe src={clinica.tour360} title={`Tour virtual 360° da ${clinica.nome}`} loading="lazy" allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking" allowfullscreen></iframe>
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  )}
+
+  {pagina.tipo === 'sobre' && (
+    <>
+      <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+        <div class="wrap"><div class="hero-text grid hero__grid">
+          <div class="hero__text span-5">
+            <p class="hero__kicker"><a class="link" href={base}>Início</a></p>
+            <h1 id="hero-h">{slogan}</h1>
+            <p class="hero__lead">{fraseLimpa}</p>
+            <div class="btn-row">
+              {agendar && <a class="btn btn--primary" href={agendar} {...ext(agendar)}>Agendar horário<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>}
+              {urlContato && <a class="btn btn--secondary" href={urlContato}>Falar com a clínica</a>}
+            </div>
+          </div>
+          <div class="hero__media span-6 start-7">
+            <img {...img(FOTOS.aso, '(max-width: 1023px) 100vw, 1280px', { fetchpriority: 'high' })} />
+          </div>
+        </div></div>
+      </section>
+
+      <section class="section artigo" id="sobre" aria-labelledby="sobre-h">
+        <div class="wrap grid grid--top">
+          <div class="span-5 stack-5">
+            <h2 id="sobre-h">{clinica.nome}</h2>
+            <p>{sobreTexto}</p>
+            <div class="stack-4">
+              <h3>Nossos valores</h3>
+              <ul class="rows">{valores.map((v) => <li><span class="rows__name">{v}</span></li>)}</ul>
+            </div>
+          </div>
+          <div class="span-6 start-7 stack-4">
+            <p class="t-label">O que fazemos</p>
+            <ul class="rows">
+              {exames.length > 0 && <li><a class="rows__name link" href={urlLista('servicos')}>Exames ocupacionais e complementares</a><p>{exames.length} exames, do ASO ao toxicológico.</p></li>}
+              {programas.length > 0 && <li><a class="rows__name link" href={urlLista('servicos')}>Programas e laudos</a><p>{comPagina(programas).map((o) => o.item.nomes[0]).join(', ')}.</p></li>}
+              {temTrein && <li><a class="rows__name link" href={urlLista('treinamentos')}>Treinamentos</a><p>{siglasTrein}.</p></li>}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {clinica.tour360 && (
+        <section class="section artigo" id="tour" aria-labelledby="tour-h">
+          <div class="wrap stack-6">
+            <div class="section-head">
+              <h2 id="tour-h">Visite a clínica sem sair de casa</h2>
+              <p>Tour virtual em 360° pela recepção, pelos consultórios e pela sala de coleta.</p>
+            </div>
+            <div class="embed-tour">
+              <iframe src={clinica.tour360} title={`Tour virtual 360° da ${clinica.nome}`} loading="lazy" allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking" allowfullscreen></iframe>
             </div>
           </div>
         </section>
@@ -539,41 +765,48 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
           <a class="nav__logo" href={home ? '#top' : base}>
             {logoSrc ? <img src={logoSrc} alt={clinica.nome} width="156" height="56" loading="lazy" decoding="async" /> : clinica.nome}
           </a>
-          <p class="footer__lede">Exames, laudos e treinamentos de saúde ocupacional{cidade ? ` em ${cidade}` : ''}.</p>
+          <address class="footer__contato">
+            {endereco && <span>{enderecoLinha1}{enderecoLinha2 && <><br />{enderecoLinha2}</>}</span>}
+            {clinica.telefone && <span>Telefone <a href={tel!}>{clinica.telefone}</a></span>}
+            {clinica.whatsapp && <span>WhatsApp <a href={whatsappUrl(clinica)!} target="_blank" rel="noopener">{clinica.whatsapp}</a></span>}
+            {clinica.email && <span><a href={`mailto:${clinica.email}`}>{clinica.email}</a></span>}
+            {horarios.map((h) => <span>{h.dias}: {h.horas}</span>)}
+          </address>
         </div>
         <div class="span-2 footer__col">
           <h3>Exames</h3>
           <ul>
-            {comPagina(exames).filter((o) => LINHAS.some((l) => l.slug === o.item.slug)).slice(0, 2).map((o) => <li><a href={urlItem('servicos', o.item)}>{o.nome}</a></li>)}
-            <li><a href={urlLista('servicos')}>Todos os exames</a></li>
+            {comPagina(exames).filter((o) => LINHAS.some((l) => l.slug === o.item.slug)).slice(0, 3).map((o) => <li><a href={urlItem('servicos', o.item)}>{o.nome}</a></li>)}
+            <li><a href={urlLista('servicos')}>Todos os serviços</a></li>
           </ul>
         </div>
         {programas.length > 0 && (
           <div class="span-2 footer__col">
             <h3>Programas</h3>
-            <ul>{comPagina(programas).slice(0, 3).map((o) => <li><a href={urlItem('servicos', o.item)}>{o.item.nomes[0]}</a></li>)}</ul>
+            <ul>{comPagina(programas).slice(0, 4).map((o) => <li><a href={urlItem('servicos', o.item)}>{o.item.nomes[0]}</a></li>)}</ul>
           </div>
         )}
         {temTrein && (
           <div class="span-2 footer__col">
             <h3>Treinamentos</h3>
             <ul>
-              {comPagina(treinamentos).slice(0, 2).map((o) => <li><a href={urlItem('treinamentos', o.item)}>{o.nome}</a></li>)}
+              {comPagina(treinamentos).slice(0, 3).map((o) => <li><a href={urlItem('treinamentos', o.item)}>{o.nome}</a></li>)}
               <li><a href={urlLista('treinamentos')}>Todos</a></li>
             </ul>
           </div>
         )}
         <div class="span-2 footer__col">
-          <h3>Contato</h3>
+          <h3>A clínica</h3>
           <ul>
-            <li><a href={ancora('contato')}>Endereço e horários</a></li>
+            <li><a href={urlSobre}>Sobre nós</a></li>
+            {urlContato && <li><a href={urlContato}>Contato</a></li>}
             {insta && <li><a href={insta} target="_blank" rel="noopener">Instagram</a></li>}
             {face && <li><a href={face} target="_blank" rel="noopener">Facebook</a></li>}
           </ul>
         </div>
       </div>
       <div class="footer__legal">
-        <span>&copy; {ano} {clinica.nome}</span>
+        <span>&copy; {ano} {clinica.nome}. Todos os direitos reservados.</span>
         <div class="socials"></div>
         <a class="credits" href={`${base}creditos/`}>Fotografias via Wikimedia Commons{clinica.mapa ? ', mapa © OpenStreetMap' : ''}</a>
       </div>
@@ -581,8 +814,7 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
   </div>
 </footer>
 
-
-{home && clinica.mapa && (
+{(home || pagina.tipo === 'contato') && clinica.mapa && (
   <script is:inline type="module">
     import init from '/assets/components/fx-map/component.js';
     document.querySelectorAll('.cx-map').forEach((el) => init(el));

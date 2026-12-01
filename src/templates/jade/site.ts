@@ -33,6 +33,8 @@ function ofertas(nomes: string[], secao: Secao): Oferta[] {
   return saida;
 }
 
+export const temContato = (c: Clinica) => Boolean(c.whatsapp || c.telefone || c.email || c.endereco);
+
 export const servicosDa = (c: Clinica) => ofertas(c.servicos?.length ? c.servicos : SERVICOS_PADRAO, 'servicos');
 export const treinamentosDa = (c: Clinica) => ofertas(c.treinamentos ?? [], 'treinamentos');
 
@@ -40,6 +42,8 @@ export type Pagina =
   | { tipo: 'inicio' }
   | { tipo: 'lista'; secao: Secao }
   | { tipo: 'item'; secao: Secao; item: ItemCatalogo }
+  | { tipo: 'sobre' }
+  | { tipo: 'contato' }
   | { tipo: 'creditos' };
 
 export interface Rota {
@@ -49,9 +53,9 @@ export interface Rota {
   pagina: Pagina;
 }
 
-// Todas as páginas que a clínica gera. A home reúne a clínica, as dúvidas e o contato
-// (#clinica, #duvidas, #contato); listas e artigos de cada exame e treinamento são páginas
-// próprias. A rota [...rota].astro usa esta lista (menos a home) no getStaticPaths.
+// Todas as páginas que a clínica gera: a home, as listas e a página de cada exame e
+// treinamento, Sobre nós, Contato e os créditos das fotos. A rota [...rota].astro usa esta
+// lista (menos a home) no getStaticPaths.
 export function rotasDa(c: Clinica): Rota[] {
   const rotas: Rota[] = [{ rota: '', titulo: c.nome, pagina: { tipo: 'inicio' } }];
   const secoes: [Secao, string, Oferta[]][] = [
@@ -65,6 +69,8 @@ export function rotasDa(c: Clinica): Rota[] {
       if (item) rotas.push({ rota: `${secao}/${item.slug}`, titulo: item.titulo, pagina: { tipo: 'item', secao, item } });
     }
   }
+  rotas.push({ rota: 'sobre-nos', titulo: 'Sobre nós', pagina: { tipo: 'sobre' } });
+  if (temContato(c)) rotas.push({ rota: 'contato', titulo: 'Contato', pagina: { tipo: 'contato' } });
   rotas.push({ rota: 'creditos', titulo: 'Créditos das fotografias', pagina: { tipo: 'creditos' } });
   return rotas;
 }

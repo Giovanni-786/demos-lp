@@ -78,6 +78,18 @@ const { title, description, image, moments = [] } = Astro.props;
 }
 /* tablet: em repouso, os capítulos lado a lado ocupam a tela */
 @media (min-width: 640px) and (max-width: 1023px) { main > #programas[data-moment]:not(.is-live) .mo-ph__pic > img { aspect-ratio: 3 / 5; max-height: none; } }
+/* tablet: as listas completas empilham as duas colunas e ocupam duas telas */
+@media (min-width: 640px) and (max-width: 1023px) { #lista-programas { --h: 2; } }
+@media (max-width: 639px) { #servicos { --hm: 2; } }
+/* o tour 360° como imagem da seção Sobre da home */
+.embed-tour--alto { height: min(640px, 70svh); }
+/* o formulário de agendamento sobre o fundo alternativo (receita booking-form) */
+.agendar__form { background: var(--g-alt, var(--p-surface)); padding: var(--s-7); border-radius: var(--r-lg); }
+@media (max-width: 639px) { .agendar__form { padding: var(--s-5); } }
+/* contatos da clínica no rodapé */
+.footer__contato { display: grid; gap: var(--s-2); font-style: normal; font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
+.footer__contato a { color: var(--ink); }
+.artigo__fim { margin-top: var(--s-8); padding-top: var(--s-6); border-top: 1px solid var(--line); }
 /* os contatos da faixa de visita com área de toque de 44px */
 .visit__rows a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

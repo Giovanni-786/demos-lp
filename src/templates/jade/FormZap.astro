@@ -1,0 +1,61 @@
+---
+// Formulário de agendamento do estilo "jade", na receita de formulário do kit (form.form:
+// rótulos visíveis, erro sob o campo, validação no envio pelo system.js). Não grava nada: monta
+// a mensagem e abre a conversa no WhatsApp da clínica. Só é renderizado com `whatsapp` no JSON.
+interface Props {
+  // https://wa.me/55<dígitos>
+  acao: string;
+  opcoes: string[];
+}
+const { acao, opcoes } = Astro.props;
+---
+<form class="form" action={acao} method="get" target="_blank" data-zap data-fix="{n} campo para corrigir." novalidate>
+  <div class="field field--full">
+    <label for="zap-nome">Nome</label>
+    <input id="zap-nome" name="nome" type="text" autocomplete="name" required aria-describedby="zap-nome-err" />
+    <p class="field__error" id="zap-nome-err" hidden>Escreva o seu nome.</p>
+  </div>
+  <div class="field field--full">
+    <label for="zap-empresa">Empresa</label>
+    <input id="zap-empresa" name="empresa" type="text" autocomplete="organization" />
+  </div>
+  <div class="field">
+    <label for="zap-servico">Exame, programa ou treinamento</label>
+    <select id="zap-servico" name="servico">
+      <option value="">Escolha um</option>
+      {opcoes.map((o) => <option>{o}</option>)}
+      <option>Outro</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="zap-periodo">Período</label>
+    <select id="zap-periodo" name="periodo">
+      <option>Manhã</option>
+      <option>Tarde</option>
+      <option selected>Tanto faz</option>
+    </select>
+  </div>
+  <input type="hidden" name="text" />
+  <div class="btn-row"><button class="btn btn--primary" type="submit">Agendar pelo WhatsApp</button></div>
+  <p class="form__status" role="status" data-form-status></p>
+  <p class="t-small muted">A conversa abre no WhatsApp com os seus dados; nada fica salvo no site.</p>
+</form>
+
+<script is:inline>
+  // Com os campos válidos, junta tudo numa mensagem e abre o WhatsApp; com algum erro, o
+  // system.js do kit mostra o aviso sob o campo. Sem JS, o formulário abre a conversa vazia.
+  document.querySelectorAll('form[data-zap]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      if (!form.checkValidity()) return;
+      e.preventDefault();
+      var d = new FormData(form);
+      var campo = function (n) { return String(d.get(n) || '').trim(); };
+      var linhas = ['Olá! Gostaria de agendar um atendimento.'];
+      if (campo('nome')) linhas.push('Nome: ' + campo('nome'));
+      if (campo('empresa')) linhas.push('Empresa: ' + campo('empresa'));
+      if (campo('servico')) linhas.push('Interesse: ' + campo('servico'));
+      if (campo('periodo')) linhas.push('Período: ' + campo('periodo'));
+      window.open(form.action + '?text=' + encodeURIComponent(linhas.join('\n')), '_blank', 'noopener');
+    });
+  });
+</script>
