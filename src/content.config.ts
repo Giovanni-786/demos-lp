@@ -169,6 +169,17 @@ const clinicas = defineCollection({
     // estilo jade: link do tour virtual 360° (ex. monteseutour.com), embutido no fim de
     // cada página de serviço
     tour360: z.string().url().optional(),
+    // estilo jade: mensagem de quem responde pela clínica, na home (título, texto, quem assina
+    // e o arquivo da assinatura em public/assets/img/)
+    mensagem: z
+      .object({
+        titulo: z.string(),
+        texto: z.string(),
+        autor: z.string().optional(),
+        cargo: z.string().optional(),
+        assinatura: z.string().optional(),
+      })
+      .optional(),
     // estilo jade: mapa das ruas em volta da clínica, gerado uma vez pelo bake.mjs do fx-map
     // (skill design-taste-frontend) e salvo em public/assets/img/
     mapa: z.string().optional(),

@@ -51,6 +51,9 @@ const home = pagina.tipo === 'inicio';
 const logos: Record<string, string> = { 'integracao-logo.png': '/assets/img/integracao-logo-240.png' };
 const logoSrc = clinica.logo ? logos[clinica.logo] : undefined;
 if (clinica.logo && !logoSrc) throw new Error(`[jade] logo desconhecido: ${clinica.logo}`);
+const assinaturas: Record<string, string> = { 'integracao-assinatura.png': '/assets/img/integracao-assinatura.png' };
+const assinaturaSrc = clinica.mensagem?.assinatura ? assinaturas[clinica.mensagem.assinatura] : undefined;
+if (clinica.mensagem?.assinatura && !assinaturaSrc) throw new Error(`[jade] assinatura desconhecida: ${clinica.mensagem.assinatura}`);
 
 // Links
 const base = `/demo/${slug}/`;
@@ -347,6 +350,26 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
         </div>
       </section>
 
+      {clinica.mensagem && (
+        <section class="section" id="mensagem" aria-labelledby="mensagem-h">
+          <div class="wrap grid grid--top">
+            <div class="span-5 stack-4">
+              <h2 id="mensagem-h">{clinica.mensagem.titulo}</h2>
+              {clinica.mensagem.autor && (
+                <p class="t-small muted">{clinica.mensagem.autor}{clinica.mensagem.cargo && `, ${clinica.mensagem.cargo.toLowerCase()}`}</p>
+              )}
+              {assinaturaSrc && <img class="mensagem__assinatura" src={assinaturaSrc} alt={`Assinatura de ${clinica.mensagem.autor ?? clinica.nome}`} width="632" height="144" loading="lazy" decoding="async" />}
+            </div>
+            <div class="span-6 start-7 stack-5">
+              <figure class="quote">
+                <blockquote>{clinica.mensagem.texto}</blockquote>
+              </figure>
+              <a class="link" href={urlSobre}>Ler mais sobre a clínica</a>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section class="section" id="servicos" aria-labelledby="servicos-h">
         <div class="wrap">
           <div class="section-head">
@@ -429,7 +452,7 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
         <div class="wrap grid grid--top">
           <div class="span-5 stack-5">
             <p class="t-label">Sobre nós</p>
-            <h2 id="sobre-h">{slogan}</h2>
+            <h2 id="sobre-h">{clinica.nome}</h2>
             <p>{sobreTexto}</p>
             <div class="stack-4">
               <h3>Nossos valores</h3>
