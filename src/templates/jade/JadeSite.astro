@@ -96,6 +96,12 @@ const fotoDoItem: Record<string, FotoId> = {
   'exames-laboratoriais': 'laboratorio',
   eletrocardiograma: 'ecg',
   toxicologico: 'laboratorio',
+  'teste-de-romberg-teste-de-equilibrio': 'romberg',
+  radiografia: 'raiox',
+  espirometria: 'pulmao',
+  'avaliacao-psicossocial-e-psicologica': 'psico',
+  'eletroencefalograma-eeg': 'eeg',
+  'brigada-de-incendio': 'brigada',
   'pgr-programa-de-gerenciamento-de-riscos': 'obra',
   'pcmso-programa-de-controle-medico-de-saude-ocupacional': 'hero',
   'ppp-perfil-profissiografico-previdenciario': 'industria',
@@ -220,7 +226,7 @@ const outros =
 const pedirTreinamento = item && ehTreinamento ? whatsappUrl(clinica, `Olá! Tenho interesse no treinamento: ${item.curto}.`) : null;
 const perguntarItem = item && !ehTreinamento ? whatsappUrl(clinica, `Olá! Tenho uma dúvida sobre: ${item.curto}.`) : null;
 const ano = new Date().getFullYear();
-const fotosUsadas = Object.values(FOTOS);
+const fotosUsadas = (Object.values(FOTOS) as Foto[]).filter((f) => !f.propria);
 const insta = redeUrl(clinica.instagram, 'https://www.instagram.com/');
 const face = redeUrl(clinica.facebook, 'https://www.facebook.com/');
 const opcoesForm = [...servicos, ...treinamentos].map((o) => o.nome);
@@ -698,7 +704,7 @@ const img = (f: Foto, sizes: string, extra: Record<string, string> = {}) => ({
             </div>
           </div>
           <div class="hero__media span-6 start-7">
-            <img {...img(FOTOS.aso, '(max-width: 1023px) 100vw, 1280px', { fetchpriority: 'high' })} />
+            <img {...img(FOTOS.consultorio, '(max-width: 1023px) 100vw, 1456px', { fetchpriority: 'high', 'data-source': 'client' })} />
           </div>
         </div></div>
       </section>
