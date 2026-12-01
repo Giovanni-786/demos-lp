@@ -92,6 +92,25 @@ main > #clinica, main > #mensagem { height: auto; min-height: 0; }
   #lista .lista__col { grid-row: 1 / span 2; }
   #lista .lista__foto { grid-row: 2; align-self: start; }
 }
+/* botão flutuante do WhatsApp em todas as páginas: o número no desktop, só o ícone no celular;
+   abaixo do menu aberto (z-index 10 do kit) */
+.zap-float {
+  position: fixed; right: 24px; bottom: 24px; z-index: 9;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 56px; padding: 0 20px 0 16px; border-radius: 999px;
+  background: #25d366; color: #0b3d1f; font: 500 16px/1 var(--font-text); text-decoration: none;
+  box-shadow: 0 6px 20px rgba(14, 21, 47, .22);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.zap-float svg { width: 28px; height: 28px; flex: none; }
+.zap-float:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(14, 21, 47, .28); }
+.zap-float:active { transform: translateY(0); }
+.zap-float:focus-visible { outline: 2px solid var(--p-ink); outline-offset: 3px; }
+@media (max-width: 639px) {
+  .zap-float { right: 16px; bottom: 16px; width: 56px; padding: 0; justify-content: center; }
+  .zap-float__num { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .zap-float { transition: none; } .zap-float:hover { transform: none; } }
 /* o tour 360° como imagem da seção Sobre da home */
 .embed-tour--alto { height: min(640px, 70svh); }
 /* o formulário de agendamento sobre o fundo alternativo (receita booking-form) */
